@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7fb">
+<title>TAS Arrival Hall Location Test</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f5f6fb;--card:#fff;--text:#171821;--muted:#8991a3;--teal:#087f83;--teal2:#06969a;--green:#15803d;--red:#b42318;--line:#e5e7ef;--soft:#eefafa}
+html,body{min-height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;color:var(--text)}
+.phone{width:100%;max-width:430px;min-height:100dvh;margin:0 auto;padding:18px 18px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#fbfcff 0,#f4f5fb 100%)}
+.top{display:flex;align-items:center;justify-content:space-between;margin:8px 0 16px}
+.eyebrow{font-size:13px;color:var(--teal);font-weight:800;margin-bottom:5px}
+h1{font-size:27px;line-height:1.1;letter-spacing:-.04em}
+.pin{width:48px;height:48px;border-radius:16px;background:#e8f7f5;color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;border:1px solid #d4ece9}
+.card{background:var(--card);border:1px solid rgba(17,24,39,.06);border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 14px 34px rgba(20,28,50,.06)}
+.label{font-size:13px;font-weight:850;color:#7b8191;margin-bottom:7px}
+.hero h2{font-size:22px;line-height:1.15;letter-spacing:-.035em;margin-bottom:10px}
+.hero p{font-size:14px;line-height:1.45;color:#6f7584}
+.stats{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:10px;margin-top:16px}
+.stats div{background:#f5f8fb;border:1px solid #edf0f5;border-radius:16px;padding:12px 8px;text-align:center}
+.stats b{display:block;color:var(--teal);font-size:17px;line-height:1.15}
+.stats span{display:block;color:#7b8191;font-size:11px;margin-top:4px}
+.mapTitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mapTitle strong{font-size:17px}
+#insideBadge{font-size:12px;font-weight:850;padding:7px 10px;border-radius:999px;background:#eef2f7;color:#687082}
+#insideBadge.ok{background:#dcfce7;color:#166534}
+#insideBadge.bad{background:#fee2e2;color:#991b1b}
+#insideBadge.warn{background:#fef3c7;color:#a16207}
+.miniMap{height:240px;border-radius:20px;background:linear-gradient(180deg,#eefafa,#f7fbff);border:1px solid #d7eeee;overflow:hidden}
+.coordBox{display:grid;gap:8px;margin-top:12px}
+.coordBox div{display:flex;justify-content:space-between;gap:10px;background:#f7f8fb;border-radius:14px;padding:11px 12px}
+.coordBox span{font-size:12px;color:#7b8191;font-weight:700}
+.coordBox b{font-size:12px;text-align:right}
+.actions{display:grid;gap:10px}
+button{border:0;border-radius:17px;min-height:58px;font-size:16px;font-weight:850;cursor:pointer}
+.primary{background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;box-shadow:0 14px 26px rgba(8,127,131,.18)}
+.secondary{background:#eefafa;color:var(--teal);border:1px solid #ccebea}
+.manualGrid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+input{height:54px;border:1px solid #d8e1ec;border-radius:16px;background:#fff;padding:0 14px;font-size:15px;outline:none}
+input:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(8,127,131,.08)}
+.result{border-radius:24px;padding:18px;margin:14px 0;background:#fff;border:1px solid #eef0f5;display:flex;gap:14px;align-items:flex-start;box-shadow:0 14px 34px rgba(20,28,50,.06)}
+.resultIcon{width:44px;height:44px;flex:0 0 44px;border-radius:15px;background:#eef2f7;color:#687082;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.result h3{font-size:18px;margin-bottom:5px}
+.result p{font-size:14px;line-height:1.45;color:#6f7584;white-space:pre-line}
+.result.ok{border-color:#bbf7d0;background:#f0fdf4}.result.ok .resultIcon{background:#dcfce7;color:var(--green)}
+.result.bad{border-color:#fecaca;background:#fff7f7}.result.bad .resultIcon{background:#fee2e2;color:var(--red)}
+.result.warn{border-color:#fde68a;background:#fffbeb}.result.warn .resultIcon{background:#fef3c7;color:#a16207}
+details{border-top:1px solid #edf0f5;padding:12px 0}
+details:first-child{border-top:0;padding-top:0}
+summary{font-size:15px;font-weight:850;color:#202532;cursor:pointer}
+pre{white-space:pre-wrap;word-break:break-word;margin-top:10px;background:#f7f8fb;border:1px solid #edf0f5;border-radius:16px;padding:12px;font-size:12px;line-height:1.42;color:#3a4150}
+footer{font-size:12px;line-height:1.45;color:#8a91a1;text-align:center;padding:12px 14px 4px}
+.notice{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:18px;padding:13px 14px;font-size:13px;line-height:1.42;margin-bottom:14px}
+</style>
+</head>
+<body>
+<main class="phone">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Bojxona web ilovasi</div>
+      <h1>Location polygon testi</h1>
+    </div>
+    <div class="pin">⌖</div>
+  </header>
+
+  <div class="notice">
+    Telegram’da link ochilganda location ruxsati chiqishi kerak. Agar chiqmasa, shu linkni Safari/Chrome’da oching.
+  </div>
+
+  <section class="card hero">
+    <div class="label">Belgilangan hudud</div>
+    <h2>Toshkent xalqaro aeroporti — uchib kelish zali</h2>
+    <p>KMZ fayldan olingan polygon geofence. Deklaratsiyani yuborishdan oldin fuqaro shu hudud ichidami yoki yo‘qligi tekshiriladi.</p>
+    <div class="stats">
+      <div><b>4</b><span>asosiy nuqta</span></div>
+      <div><b>~17 443 m²</b><span>taxminiy maydon</span></div>
+      <div><b>100 m</b><span>accuracy limiti</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="mapTitle">
+      <strong>Polygon sxemasi</strong>
+      <span id="insideBadge">Kutilmoqda</span>
+    </div>
+    <div class="miniMap">
+      <svg id="mapSvg" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <div class="coordBox">
+      <div><span>Markaz</span><b>41.2636665, 69.2686833</b></div>
+      <div><span>Manba</span><b>Слой без названия.kmz</b></div>
+    </div>
+  </section>
+
+  <section class="card actions">
+    <button class="primary" id="checkBtn">Joylashuvni tekshirish</button>
+    <button class="secondary" id="insideTestBtn">Test: polygon ichidagi nuqta</button>
+    <button class="secondary" id="outsideTestBtn">Test: tashqaridagi nuqta</button>
+  </section>
+
+  <section class="card manual">
+    <div class="label">Qo‘lda test qilish</div>
+    <div class="manualGrid">
+      <input id="latInput" inputmode="decimal" placeholder="Latitude, masalan 41.2637">
+      <input id="lonInput" inputmode="decimal" placeholder="Longitude, masalan 69.2687">
+    </div>
+    <button class="secondary" id="manualBtn">Kiritilgan koordinatani tekshirish</button>
+  </section>
+
+  <section class="result" id="result">
+    <div class="resultIcon">—</div>
+    <div>
+      <h3>Natija hali yo‘q</h3>
+      <p>“Joylashuvni tekshirish” tugmasini bosing.</p>
+    </div>
+  </section>
+
+  <section class="card details">
+    <details>
+      <summary>Polygon koordinatalari</summary>
+      <pre id="coordsPre"></pre>
+    </details>
+    <details>
+      <summary>Dasturchi uchun logic</summary>
+      <pre>submitAllowed =
+  insidePolygon === true
+  && accuracy <= 100
+  && faceId === true
+  && borderCrossing.airportCode === "TAS"</pre>
+    </details>
+  </section>
+
+  <footer>
+    Real location uchun HTTPS link kerak. GitHub shart emas — Netlify Drop yetarli.
+  </footer>
+</main>
+
+<script>
+const POLYGON = [
+  [
+    69.2684942,
+    41.26285
+  ],
+  [
+    69.2698782,
+    41.263479
+  ],
+  [
+    69.2687195,
+    41.2644911
+  ],
+  [
+    69.2676413,
+    41.263846
+  ],
+  [
+    69.2684942,
+    41.26285
+  ]
+];
+const POLYGON_LATLON = [
+  [
+    41.26285,
+    69.2684942
+  ],
+  [
+    41.263479,
+    69.2698782
+  ],
+  [
+    41.2644911,
+    69.2687195
+  ],
+  [
+    41.263846,
+    69.2676413
+  ],
+  [
+    41.26285,
+    69.2684942
+  ]
+];
+const CENTER = { lat: 41.263666525, lon: 69.268683300 };
+const ACCURACY_LIMIT_METERS = 100;
+const $ = (id) => document.getElementById(id);
+
+function toRad(deg) { return deg * Math.PI / 180; }
+function haversineMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const dLat = toRad(lat2-lat1);
+  const dLon = toRad(lon2-lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+function project(lat, lon) {
+  const R = 6371000;
+  const lat0 = toRad(CENTER.lat);
+  return { x: toRad(lon - CENTER.lon) * R * Math.cos(lat0), y: toRad(lat - CENTER.lat) * R };
+}
+function distancePointToSegmentMeters(p, a, b) {
+  const px = p.x, py = p.y, ax = a.x, ay = a.y, bx = b.x, by = b.y;
+  const dx = bx - ax, dy = by - ay;
+  if (dx === 0 && dy === 0) return Math.hypot(px-ax, py-ay);
+  const t = Math.max(0, Math.min(1, ((px-ax)*dx + (py-ay)*dy) / (dx*dx + dy*dy)));
+  const x = ax + t*dx, y = ay + t*dy;
+  return Math.hypot(px-x, py-y);
+}
+function pointInPolygon(lon, lat, polygon) {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const xi = polygon[i][0], yi = polygon[i][1];
+    const xj = polygon[j][0], yj = polygon[j][1];
+    const intersect = ((yi > lat) !== (yj > lat)) &&
+      (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+function distanceToPolygonMeters(lat, lon) {
+  const p = project(lat, lon);
+  let min = Infinity;
+  for (let i = 0; i < POLYGON_LATLON.length - 1; i++) {
+    const a = project(POLYGON_LATLON[i][0], POLYGON_LATLON[i][1]);
+    const b = project(POLYGON_LATLON[i+1][0], POLYGON_LATLON[i+1][1]);
+    min = Math.min(min, distancePointToSegmentMeters(p, a, b));
+  }
+  return min;
+}
+function formatDistance(m) {
+  if (!Number.isFinite(m)) return "—";
+  if (m < 1000) return Math.round(m) + " m";
+  return (m/1000).toFixed(2).replace('.', ',') + " km";
+}
+function setResult(kind, title, message, lat, lon) {
+  const res = $("result");
+  res.className = "result " + kind;
+  res.querySelector(".resultIcon").textContent = kind === "ok" ? "✓" : kind === "warn" ? "!" : "×";
+  res.querySelector("h3").textContent = title;
+  res.querySelector("p").textContent = message;
+  const badge = $("insideBadge");
+  badge.className = kind === "ok" ? "ok" : kind === "bad" ? "bad" : "warn";
+  badge.textContent = kind === "ok" ? "Hudud ichida" : kind === "bad" ? "Hudud tashqarisida" : "Aniqlanmoqda";
+  drawMiniMap(lat, lon);
+  res.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function evaluateLocation(lat, lon, accuracy = null, source = "GPS") {
+  const inside = pointInPolygon(lon, lat, POLYGON);
+  const dist = inside ? 0 : distanceToPolygonMeters(lat, lon);
+  const accText = accuracy == null ? "aniqlik: test rejimi" : `aniqlik: ${Math.round(accuracy)} m`;
+  const coordText = `Koordinata: ${lat.toFixed(7)}, ${lon.toFixed(7)}\n${accText}\nHudud chegarasigacha masofa: ${formatDistance(dist)}`;
+  if (inside && (accuracy == null || accuracy <= ACCURACY_LIMIT_METERS)) {
+    setResult("ok", "Joylashuv tasdiqlandi", `${source} bo‘yicha fuqaro TAS uchib kelish zali polygon hududi ichida.\n${coordText}`, lat, lon);
+  } else if (inside && accuracy > ACCURACY_LIMIT_METERS) {
+    setResult("warn", "Aniqlik yetarli emas", `Fuqaro polygon ichida ko‘rinyapti, lekin location aniqligi past. Qayta urinib ko‘ring.\n${coordText}`, lat, lon);
+  } else {
+    setResult("bad", "Hudud tashqarisida", `Fuqaro belgilangan TAS uchib kelish zali polygon hududida emas.\n${coordText}`, lat, lon);
+  }
+}
+function checkRealLocation() {
+  if (!navigator.geolocation) {
+    setResult("bad", "Geolocation qo‘llab-quvvatlanmaydi", "Ushbu browser location API’ni qo‘llab-quvvatlamaydi.", null, null);
+    return;
+  }
+  setResult("warn", "Joylashuv olinmoqda", "Telefon/browser location ruxsatini so‘rayapti. Iltimos, ruxsat bering.", null, null);
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const c = pos.coords;
+      evaluateLocation(c.latitude, c.longitude, c.accuracy, "Real location");
+    },
+    (err) => {
+      let msg = "Location ruxsati berilmadi yoki joylashuv olinmadi.";
+      if (err.code === 1) msg = "Location ruxsati rad etildi. Telegram/Safari/Chrome sozlamalaridan location ruxsatini yoqing.";
+      if (err.code === 2) msg = "Joylashuv aniqlanmadi. GPS/Wi‑Fi/location xizmatlarini yoqing.";
+      if (err.code === 3) msg = "Joylashuvni olish vaqti tugadi. Qayta urinib ko‘ring.";
+      setResult("bad", "Location xatosi", msg, null, null);
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+}
+function drawMiniMap(userLat = null, userLon = null) {
+  const svg = $("mapSvg");
+  const lats = POLYGON_LATLON.map(p => p[0]);
+  const lons = POLYGON_LATLON.map(p => p[1]);
+  if (userLat != null && userLon != null) { lats.push(userLat); lons.push(userLon); }
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+  const pad = 34, W = 320, H = 220;
+  const scaleX = (W - pad*2) / ((maxLon - minLon) || 1);
+  const scaleY = (H - pad*2) / ((maxLat - minLat) || 1);
+  const scale = Math.min(scaleX, scaleY);
+  function xy(lat, lon) {
+    const x = pad + (lon - minLon) * scale;
+    const y = H - pad - (lat - minLat) * scale;
+    return [x, y];
+  }
+  const points = POLYGON_LATLON.map(p => xy(p[0], p[1]).join(",")).join(" ");
+  let out = `<polygon points="${points}" fill="rgba(8,127,131,.18)" stroke="#087f83" stroke-width="3" />`;
+  POLYGON_LATLON.slice(0,-1).forEach((p, idx) => {
+    const [x,y] = xy(p[0], p[1]);
+    out += `<circle cx="${x}" cy="${y}" r="5" fill="#087f83"/><text x="${x+7}" y="${y-7}" font-size="11" font-weight="700" fill="#087f83">${idx+1}</text>`;
+  });
+  if (userLat != null && userLon != null) {
+    const [ux, uy] = xy(userLat, userLon);
+    out += `<circle cx="${ux}" cy="${uy}" r="8" fill="#ef4444" stroke="#fff" stroke-width="3"/><text x="${ux+10}" y="${uy+5}" font-size="12" font-weight="800" fill="#ef4444">Siz</text>`;
+  }
+  svg.innerHTML = out;
+}
+function init() {
+  $("coordsPre").textContent = JSON.stringify(POLYGON_LATLON, null, 2);
+  $("checkBtn").addEventListener("click", checkRealLocation);
+  $("insideTestBtn").addEventListener("click", () => evaluateLocation(CENTER.lat, CENTER.lon, null, "Test nuqta"));
+  $("outsideTestBtn").addEventListener("click", () => evaluateLocation(CENTER.lat + 0.01, CENTER.lon + 0.01, null, "Test nuqta"));
+  $("manualBtn").addEventListener("click", () => {
+    const lat = parseFloat($("latInput").value.replace(',', '.'));
+    const lon = parseFloat($("lonInput").value.replace(',', '.'));
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      setResult("bad", "Koordinata noto‘g‘ri", "Latitude va longitude son ko‘rinishida kiritilishi kerak.", null, null);
+      return;
+    }
+    evaluateLocation(lat, lon, null, "Qo‘lda kiritilgan koordinata");
+  });
+  drawMiniMap();
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
